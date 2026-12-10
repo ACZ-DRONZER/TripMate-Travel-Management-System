@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}
+TripMate — Smart Integrated Travel Booking
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO WITH QUICK SEARCH -->
+<section class="hero-section text-white py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center mb-5">
+            <div class="col-lg-7">
+                <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold shadow-sm">
+                    <i class="bi bi-stars me-1"></i> India's Modern Travel Platform
+                </span>
+                <h1 class="display-4 fw-extrabold text-white lh-tight">
+                    Travel Smarter.<br>
+                    Book with <span class="text-warning">TripMate</span>.
+                </h1>
+                <p class="lead text-white-50 mt-3 pe-lg-5">
+                    Seamlessly search, compare, and instantly reserve seats across luxury buses, high-speed trains, and premier flights in one intuitive dashboard.
+                </p>
+            </div>
+
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="hero-stats-card p-4 rounded-4 shadow-lg text-dark bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0 text-muted text-uppercase small">Live Network Status</h6>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                            <i class="bi bi-circle-fill me-1 small"></i> 100% Operational
+                        </span>
+                    </div>
+                    <div class="row g-3 text-center">
+                        <div class="col-4">
+                            <div class="stat-box p-2 rounded-3 bg-light">
+                                <i class="bi bi-bus-front text-primary fs-4"></i>
+                                <div class="fw-bold mt-1">50+</div>
+                                <small class="text-muted">Bus Lines</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box p-2 rounded-3 bg-light">
+                                <i class="bi bi-train-front text-danger fs-4"></i>
+                                <div class="fw-bold mt-1">20+</div>
+                                <small class="text-muted">Trains</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box p-2 rounded-3 bg-light">
+                                <i class="bi bi-airplane text-info fs-4"></i>
+                                <div class="fw-bold mt-1">15+</div>
+                                <small class="text-muted">Airlines</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEARCH BOX IN HERO -->
+        <div class="hero-search-card bg-white p-4 p-md-4 rounded-4 shadow-lg text-dark">
+            <form method="GET" action="{{ url_for('search') }}">
+                <div class="row g-3 align-items-center">
+                    <!-- FROM -->
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label small fw-bold text-muted mb-1">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i> FROM
+                        </label>
+                        <input type="text" name="from" list="cities-list" class="form-control form-control-lg bg-light border-0" placeholder="e.g. Delhi, Mumbai">
+                    </div>
+
+                    <!-- TO -->
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label small fw-bold text-muted mb-1">
+                            <i class="bi bi-pin-map-fill text-success me-1"></i> TO
+                        </label>
+                        <input type="text" name="to" list="cities-list" class="form-control form-control-lg bg-light border-0" placeholder="e.g. Goa, Bengaluru">
+                    </div>
+
+                    <!-- DATE -->
+                    <div class="col-md-4 col-lg-2">
+                        <label class="form-label small fw-bold text-muted mb-1">
+                            <i class="bi bi-calendar-event text-primary me-1"></i> DATE
+                        </label>
+                        <input type="date" name="date" class="form-control form-control-lg bg-light border-0 travel-date-input">
+                    </div>
+
+                    <!-- TRANSPORT -->
+                    <div class="col-md-4 col-lg-2">
+                        <label class="form-label small fw-bold text-muted mb-1">
+                            <i class="bi bi-ticket text-warning me-1"></i> MODE
+                        </label>
+                        <select name="transport" class="form-select form-select-lg bg-light border-0">
+                            <option value="">All Modes</option>
+                            <option value="bus">🚌 Bus</option>
+                            <option value="train">🚆 Train</option>
+                            <option value="flight">✈️ Flight</option>
+                        </select>
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <div class="col-md-4 col-lg-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold py-2 shadow-sm d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CITY DATALIST -->
+                <datalist id="cities-list">
+                    {% for city in city_list %}
+                    <option value="{{ city }}">
+                    {% endfor %}
+                </datalist>
+            </form>
+        </div>
+    </div>
+</section>
+
+
+<!-- SERVICE CATEGORIES -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Explore By Travel Category</h2>
+            <p class="text-muted">Choose your preferred style of journey with live seat selection.</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- BUS -->
+            <div class="col-md-4">
+                <div class="service-card p-4 rounded-4 border h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="service-icon-box bg-primary-subtle text-primary mb-3">
+                            <i class="bi bi-bus-front-fill fs-2"></i>
+                        </div>
+                        <h4 class="fw-bold">Luxury Buses</h4>
+                        <p class="text-muted small">
+                            AC Sleepers, Volvo multi-axles, and intercity express coaches with live tracking and reclining comfort.
+                        </p>
+                    </div>
+                    <a href="{{ url_for('search', transport='bus') }}" class="btn btn-outline-primary rounded-pill w-100 mt-3 fw-semibold">
+                        View Bus Routes <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- TRAIN -->
+            <div class="col-md-4">
+                <div class="service-card p-4 rounded-4 border h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="service-icon-box bg-danger-subtle text-danger mb-3">
+                            <i class="bi bi-train-front-fill fs-2"></i>
+                        </div>
+                        <h4 class="fw-bold">Superfast Trains</h4>
+                        <p class="text-muted small">
+                            Vande Bharat, Rajdhani, and Shatabdi Express services with guaranteed seat allocations and meals.
+                        </p>
+                    </div>
+                    <a href="{{ url_for('search', transport='train') }}" class="btn btn-outline-danger rounded-pill w-100 mt-3 fw-semibold">
+                        View Train Routes <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- FLIGHT -->
+            <div class="col-md-4">
+                <div class="service-card p-4 rounded-4 border h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="service-icon-box bg-info-subtle text-info mb-3">
+                            <i class="bi bi-airplane-fill fs-2"></i>
+                        </div>
+                        <h4 class="fw-bold">Fast Domestic Flights</h4>
+                        <p class="text-muted small">
+                            Connect top metro hubs with IndiGo, Air India, and Vistara with instant e-ticket issuance.
+                        </p>
+                    </div>
+                    <a href="{{ url_for('search', transport='flight') }}" class="btn btn-outline-info rounded-pill w-100 mt-3 fw-semibold">
+                        View Flight Routes <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- POPULAR FEATURED TRIPS -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1">Featured Travel Routes</h3>
+                <p class="text-muted mb-0">Hand-picked top destinations available for immediate booking.</p>
+            </div>
+            <a href="{{ url_for('search') }}" class="btn btn-link text-primary text-decoration-none fw-bold mt-2 mt-md-0">
+                Browse All Routes <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for r in featured_flights[:2] + featured_buses[:1] + featured_trains[:1] %}
+            <div class="col-md-6 col-lg-3">
+                <div class="card border-0 rounded-4 shadow-sm h-100 overflow-hidden trip-preview-card">
+                    <div class="card-body p-4 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge 
+                                    {% if r.vehicle_type == 'flight' %}bg-info-subtle text-info border border-info-subtle
+                                    {% elif r.vehicle_type == 'train' %}bg-danger-subtle text-danger border border-danger-subtle
+                                    {% else %}bg-primary-subtle text-primary border border-primary-subtle{% endif %} text-uppercase">
+                                    {{ r.vehicle_type }}
+                                </span>
+                                <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>{{ r.travel_date }}</span>
+                            </div>
+
+                            <h5 class="fw-bold mb-1 text-dark">{{ r.origin }} ➔ {{ r.destination }}</h5>
+                            <p class="text-muted small mb-3">{{ r.vehicle_name }} ({{ r.carrier }})</p>
+
+                            <div class="d-flex justify-content-between align-items-center small text-secondary bg-light p-2 rounded-3 mb-3">
+                                <span><i class="bi bi-clock me-1"></i>{{ r.departure_time }}</span>
+                                <span><i class="bi bi-hourglass-split me-1"></i>{{ r.duration }}</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between align-items-baseline mb-3">
+                                <span class="text-muted small">Starting from</span>
+                                <span class="fs-4 fw-bold text-primary">₹{{ "%.0f"|format(r.price) }}</span>
+                            </div>
+                            <a href="{{ url_for('search', **{'from': r.origin, 'to': r.destination, 'date': r.travel_date}) }}" class="btn btn-primary w-100 rounded-pill fw-semibold">
+                                Book Now
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+
+<!-- WHY CHOOSE TRIPMATE -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Travel with TripMate?</h2>
+            <p class="text-muted">Designed from the ground up for hassle-free journey planning.</p>
+        </div>
+
+        <div class="row g-4 text-center">
+            <div class="col-md-3">
+                <div class="feature-item p-3">
+                    <div class="feature-icon-circle bg-primary-subtle text-primary mx-auto mb-3">
+                        <i class="bi bi-shield-lock-fill fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">Safe & Secure</h5>
+                    <p class="text-muted small">Encrypted checkout, verified carriers, and secure tokenized payments.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="feature-item p-3">
+                    <div class="feature-icon-circle bg-success-subtle text-success mx-auto mb-3">
+                        <i class="bi bi-lightning-charge-fill fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">Instant E-Ticket</h5>
+                    <p class="text-muted small">Receive your confirmed digital ticket reference immediately upon booking.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="feature-item p-3">
+                    <div class="feature-icon-circle bg-warning-subtle text-warning mx-auto mb-3">
+                        <i class="bi bi-arrow-repeat fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">Easy Cancellation</h5>
+                    <p class="text-muted small">1-click refund and cancellation directly from your "My Bookings" page.</p>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="feature-item p-3">
+                    <div class="feature-icon-circle bg-info-subtle text-info mx-auto mb-3">
+                        <i class="bi bi-tags-fill fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">Transparent Pricing</h5>
+                    <p class="text-muted small">Zero hidden convenience fees or surprise surcharges at checkout.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- CTA BANNER -->
+<section class="cta-banner text-white py-5 text-center">
+    <div class="container py-3">
+        <h2 class="display-6 fw-bold mb-3">Ready For Your Next Journey?</h2>
+        <p class="lead text-white-50 mb-4 mx-auto" style="max-width: 600px;">
+            Join thousands of travelers who rely on TripMate every single day for their intercity commutes and vacations.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('search') }}" class="btn btn-warning btn-lg px-4 py-2 rounded-pill fw-bold text-dark shadow">
+                <i class="bi bi-search me-1"></i> Search Travel
+            </a>
+            {% if not is_logged_in %}
+            <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg px-4 py-2 rounded-pill fw-bold">
+                Create Free Account
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+
+{% block title %}
+Search Travel — TripMate
+{% endblock %}
+
+{% block content %}
+
+<div class="search-page-wrapper bg-light py-4">
+    <div class="container">
+
+        <!-- SEARCH FORM CARD -->
+        <div class="search-box-card bg-white p-4 rounded-4 shadow-sm mb-4 border">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0 text-dark">
+                    <i class="bi bi-search text-primary me-2"></i>Find Your Travel Route
+                </h4>
+                {% if has_searched %}
+                <a href="{{ url_for('search') }}" class="btn btn-sm btn-outline-secondary rounded-pill">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Filters
+                </a>
+                {% endif %}
+            </div>
+
+            <form method="GET" action="{{ url_for('search') }}" id="searchForm">
+                <div class="row g-3">
+                    <!-- FROM -->
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label small fw-bold text-muted mb-1">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>From
+                        </label>
+                        <input type="text"
+                               name="from"
+                               value="{{ search_from }}"
+                               list="cityOptions"
+                               class="form-control form-control-lg bg-light border-0"
+                               placeholder="e.g. Delhi, Mumbai">
+                    </div>
+
+                    <!-- TO -->
+                    <div class="col-md-6 col-lg-3">
+                        <label class="form-label small fw-bold text-muted mb-1">
+                            <i class="bi bi-pin-map-fill text-success me-1"></i>To
+                        </label>
+                        <input type="text"
+                               name="to"
+                               value="{{ search_to }}"
+                               list="cityOptions"
+                               class="form-control form-control-lg bg-light border-0"
+                               placeholder="e.g. Goa, Bengaluru">
+                    </div>
+
+                    <!-- DATE -->
+                    <div class="col-md-4 col-lg-2">
+                        <label class="form-label small fw-bold text-muted mb-1">
+                            <i class="bi bi-calendar-event text-primary me-1"></i>Date
+                        </label>
+                        <input type="date"
+                               name="date"
+                               value="{{ search_date }}"
+                               class="form-control form-control-lg bg-light border-0 travel-date-input">
+                    </div>
+
+                    <!-- TRANSPORT -->
+                    <div class="col-md-4 col-lg-2">
+                        <label class="form-label small fw-bold text-muted mb-1">
+                            <i class="bi bi-ticket-detailed text-warning me-1"></i>Transport
+                        </label>
+                        <select name="transport" class="form-select form-select-lg bg-light border-0">
+                            <option value="" {% if not search_transport %}selected{% endif %}>All Types</option>
+                            <option value="bus" {% if search_transport == 'bus' %}selected{% endif %}>🚌 Bus</option>
+                            <option value="train" {% if search_transport == 'train' %}selected{% endif %}>🚆 Train</option>
+                            <option value="flight" {% if search_transport == 'flight' %}selected{% endif %}>✈️ Flight</option>
+                        </select>
+                    </div>
+
+                    <!-- PASSENGERS -->
+                    <div class="col-md-4 col-lg-1">
+                        <label class="form-label small fw-bold text-muted mb-1">
+                            <i class="bi bi-people text-secondary me-1"></i>Pax
+                        </label>
+                        <input type="number"
+                               name="passengers"
+                               value="{{ search_passengers or 1 }}"
+                               min="1"
+                               max="10"
+                               class="form-control form-control-lg bg-light border-0 text-center">
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <div class="col-lg-1 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm py-2">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <datalist id="cityOptions">
+                    {% for city in city_list %}
+                    <option value="{{ city }}">
+                    {% endfor %}
+                </datalist>
+            </form>
+        </div>
+
+
+        <!-- RESULTS HEADER & MODE QUICK TABS -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+            <div>
+                <h5 class="fw-bold mb-1 text-dark">
+                    Available Travel Options
+                    <span class="badge bg-primary rounded-pill ms-2">{{ routes|length }} routes</span>
+                </h5>
+                {% if search_from or search_to or search_date %}
+                <p class="text-muted small mb-0">
+                    Showing results for: 
+                    {% if search_from %}<strong>{{ search_from }}</strong>{% endif %}
+                    {% if search_to %} ➔ <strong>{{ search_to }}</strong>{% endif %}
+                    {% if search_date %} on <strong>{{ search_date }}</strong>{% endif %}
+                </p>
+                {% endif %}
+            </div>
+
+            <!-- QUICK FILTER PILLS -->
+            <div class="d-flex gap-2 mt-2 mt-md-0">
+                <a href="{{ url_for('search', **{'from': search_from, 'to': search_to, 'date': search_date, 'transport': '', 'passengers': search_passengers}) }}"
+                   class="btn btn-sm {{ 'btn-primary' if not search_transport else 'btn-outline-secondary' }} rounded-pill px-3">
+                    All
+                </a>
+                <a href="{{ url_for('search', **{'from': search_from, 'to': search_to, 'date': search_date, 'transport': 'bus', 'passengers': search_passengers}) }}"
+                   class="btn btn-sm {{ 'btn-primary' if search_transport == 'bus' else 'btn-outline-secondary' }} rounded-pill px-3">
+                    🚌 Buses
+                </a>
+                <a href="{{ url_for('search', **{'from': search_from, 'to': search_to, 'date': search_date, 'transport': 'train', 'passengers': search_passengers}) }}"
+                   class="btn btn-sm {{ 'btn-danger' if search_transport == 'train' else 'btn-outline-secondary' }} rounded-pill px-3">
+                    🚆 Trains
+                </a>
+                <a href="{{ url_for('search', **{'from': search_from, 'to': search_to, 'date': search_date, 'transport': 'flight', 'passengers': search_passengers}) }}"
+                   class="btn btn-sm {{ 'btn-info text-white' if search_transport == 'flight' else 'btn-outline-secondary' }} rounded-pill px-3">
+                    ✈️ Flights
+                </a>
+            </div>
+        </div>
+
+
+        <!-- ROUTES LIST -->
+        {% if routes %}
+        <div class="row g-3">
+            {% for r in routes %}
+            <div class="col-12">
+                <div class="card route-result-card border-0 rounded-4 shadow-sm p-3 p-md-4 bg-white transition-all">
+                    <div class="row align-items-center g-3">
+
+                        <!-- CARRIER & VEHICLE INFO -->
+                        <div class="col-lg-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="vehicle-badge-icon 
+                                    {% if r.vehicle_type == 'flight' %}bg-info-subtle text-info
+                                    {% elif r.vehicle_type == 'train' %}bg-danger-subtle text-danger
+                                    {% else %}bg-primary-subtle text-primary{% endif %}">
+                                    {% if r.vehicle_type == 'flight' %}
+                                    <i class="bi bi-airplane-fill fs-4"></i>
+                                    {% elif r.vehicle_type == 'train' %}
+                                    <i class="bi bi-train-front-fill fs-4"></i>
+                                    {% else %}
+                                    <i class="bi bi-bus-front-fill fs-4"></i>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-0 text-dark">{{ r.carrier }}</h6>
+                                    <div class="small text-muted">{{ r.vehicle_name }}</div>
+                                    <span class="badge bg-light text-secondary border mt-1 small">#{{ r.vehicle_number }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ROUTE & TIMINGS -->
+                        <div class="col-lg-5">
+                            <div class="d-flex align-items-center justify-content-between text-center route-schedule-box">
+                                <div class="text-start">
+                                    <div class="fs-5 fw-bold text-dark">{{ r.departure_time }}</div>
+                                    <div class="fw-semibold text-secondary">{{ r.origin }}</div>
+                                    <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>{{ r.travel_date }}</small>
+                                </div>
+
+                                <div class="px-3 flex-grow-1">
+                                    <div class="small text-muted fw-semibold mb-1">{{ r.duration }}</div>
+                                    <div class="route-line position-relative">
+                                        <div class="route-point start"></div>
+                                        <div class="route-point end"></div>
+                                    </div>
+                                    <small class="text-success fw-bold">Direct</small>
+                                </div>
+
+                                <div class="text-end">
+                                    <div class="fs-5 fw-bold text-dark">{{ r.arrival_time }}</div>
+                                    <div class="fw-semibold text-secondary">{{ r.destination }}</div>
+                                    <small class="text-muted"><i class="bi bi-check-circle text-success me-1"></i>On Time</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SEATS & PRICING -->
+                        <div class="col-lg-2 text-lg-center">
+                            <div>
+                                <span class="badge {% if r.available_seats < 10 %}bg-danger-subtle text-danger border border-danger-subtle{% else %}bg-success-subtle text-success border border-success-subtle{% endif %} px-2 py-1 rounded-pill mb-1">
+                                    <i class="bi bi-person-check me-1"></i>{{ r.available_seats }} seats left
+                                </span>
+                            </div>
+                            <div class="fs-4 fw-bold text-primary mt-1">
+                                ₹{{ "%.0f"|format(r.price) }}
+                            </div>
+                            <div class="small text-muted">per passenger</div>
+                        </div>
+
+                        <!-- BOOK ACTION BUTTON -->
+                        <div class="col-lg-2 text-end">
+                            {% if is_logged_in %}
+                            <button type="button"
+                                    class="btn btn-primary w-100 rounded-pill py-2 fw-bold shadow-sm"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#bookingModal{{ r.id }}">
+                                Book Ticket <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                            {% else %}
+                            <a href="{{ url_for('login', next=url_for('search', **{'from': r.origin, 'to': r.destination, 'date': r.travel_date})) }}"
+                               class="btn btn-outline-primary w-100 rounded-pill py-2 fw-bold">
+                                Login to Book
+                            </a>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOOKING MODAL FOR ROUTE -->
+            {% if is_logged_in %}
+            <div class="modal fade" id="bookingModal{{ r.id }}" tabindex="-1" aria-labelledby="bookingModalLabel{{ r.id }}" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content rounded-4 border-0 shadow-lg">
+                        <div class="modal-header bg-primary text-white rounded-top-4 py-3">
+                            <h5 class="modal-title fw-bold" id="bookingModalLabel{{ r.id }}">
+                                <i class="bi bi-ticket-perforated-fill me-2"></i>Confirm Booking — {{ r.carrier }}
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+
+                        <form method="POST" action="{{ url_for('book_route', schedule_id=r.schedule_id) }}" class="booking-form">
+                            <div class="modal-body p-4">
+                                <!-- TRIP SUMMARY BANNER -->
+                                <div class="bg-light p-3 rounded-3 mb-4 border">
+                                    <div class="row text-center text-md-start align-items-center">
+                                        <div class="col-md-5">
+                                            <span class="badge bg-primary text-uppercase mb-1">{{ r.vehicle_type }}</span>
+                                            <h5 class="fw-bold text-dark mb-0">{{ r.origin }} ➔ {{ r.destination }}</h5>
+                                            <small class="text-muted">{{ r.vehicle_name }} ({{ r.vehicle_number }})</small>
+                                        </div>
+                                        <div class="col-md-4 my-2 my-md-0">
+                                            <div class="small fw-semibold text-secondary">
+                                                <i class="bi bi-calendar-event me-1"></i>{{ r.travel_date }}
+                                            </div>
+                                            <div class="small text-muted">
+                                                <i class="bi bi-clock me-1"></i>{{ r.departure_time }} – {{ r.arrival_time }} ({{ r.duration }})
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 text-md-end">
+                                            <div class="small text-muted">Fare / seat</div>
+                                            <div class="fs-5 fw-bold text-primary">₹{{ "%.0f"|format(r.price) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <!-- PASSENGER COUNT -->
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-bold small text-muted">Number of Passengers</label>
+                                        <select name="passengers_count"
+                                                class="form-select modal-passengers-select"
+                                                data-price="{{ r.price }}"
+                                                data-target-total="modalTotal{{ r.id }}"
+                                                data-target-container="passengerInputs{{ r.id }}"
+                                                required>
+                                            {% for num in range(1, [r.available_seats + 1, 7]|min) %}
+                                            <option value="{{ num }}" {% if num == search_passengers %}selected{% endif %}>{{ num }} Passenger{% if num > 1 %}s{% endif %}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <!-- PASSENGER NAMES -->
+                                    <div class="col-md-8">
+                                        <label class="form-label fw-bold small text-muted">Passenger Name(s)</label>
+                                        <div id="passengerInputs{{ r.id }}">
+                                            <input type="text"
+                                                   name="passenger_names"
+                                                   class="form-control mb-2"
+                                                   value="{{ current_user.name }}"
+                                                   placeholder="Full Name (comma-separated for multiple)"
+                                                   required>
+                                        </div>
+                                        <small class="text-muted">Separate multiple passenger names with commas.</small>
+                                    </div>
+
+                                    <!-- PAYMENT METHOD -->
+                                    <div class="col-12 mt-3">
+                                        <label class="form-label fw-bold small text-muted mb-2">Select Payment Method</label>
+                                        <div class="row g-2">
+                                            <div class="col-md-4">
+                                                <div class="form-check p-3 border rounded-3 bg-light d-flex align-items-center gap-2">
+                                                    <input class="form-check-input ms-0 me-2" type="radio" name="payment_method" id="payUpi{{ r.id }}" value="UPI / Google Pay / PhonePe" checked>
+                                                    <label class="form-check-label fw-semibold" for="payUpi{{ r.id }}">
+                                                        <i class="bi bi-qr-code-scan text-success me-1"></i> UPI / QR Code
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-check p-3 border rounded-3 bg-light d-flex align-items-center gap-2">
+                                                    <input class="form-check-input ms-0 me-2" type="radio" name="payment_method" id="payCard{{ r.id }}" value="Credit / Debit Card">
+                                                    <label class="form-check-label fw-semibold" for="payCard{{ r.id }}">
+                                                        <i class="bi bi-credit-card-2-front text-primary me-1"></i> Debit/Credit Card
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-check p-3 border rounded-3 bg-light d-flex align-items-center gap-2">
+                                                    <input class="form-check-input ms-0 me-2" type="radio" name="payment_method" id="payNet{{ r.id }}" value="Net Banking">
+                                                    <label class="form-check-label fw-semibold" for="payNet{{ r.id }}">
+                                                        <i class="bi bi-bank text-warning me-1"></i> Net Banking
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- TOTAL FARE FOOTER -->
+                                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                                    <div>
+                                        <span class="text-muted small">Total Payable Amount:</span>
+                                        <div class="fs-3 fw-bold text-success" id="modalTotal{{ r.id }}">
+                                            ₹{{ "%.0f"|format(r.price * (search_passengers or 1)) }}
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-light px-4 rounded-pill" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm">
+                                            <i class="bi bi-lock-fill me-1"></i> Pay & Confirm
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- EMPTY RESULTS STATE -->
+        <div class="card border-0 rounded-4 shadow-sm p-5 text-center bg-white my-4">
+            <div class="empty-icon-box bg-light text-muted mx-auto mb-3">
+                <i class="bi bi-search display-4 text-primary"></i>
+            </div>
+            <h4 class="fw-bold text-dark">No Routes Found</h4>
+            <p class="text-muted mx-auto" style="max-width: 500px;">
+                We couldn't find any trips matching your exact criteria. Try changing the travel date, searching between popular cities like Delhi, Mumbai, Bengaluru, or choosing "All Modes".
+            </p>
+            <div class="d-flex justify-content-center gap-2 mt-3">
+                <a href="{{ url_for('search') }}" class="btn btn-primary rounded-pill px-4">
+                    Clear Filters
+                </a>
+                <a href="{{ url_for('search', **{'from': 'Delhi', 'to': 'Mumbai'}) }}" class="btn btn-outline-primary rounded-pill px-4">
+                    Try Delhi ➔ Mumbai
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

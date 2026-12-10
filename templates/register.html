@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}
+Register — TripMate
+{% endblock %}
+
+{% block content %}
+
+<div class="auth-page py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-5">
+                <div class="auth-card p-4 p-md-5 rounded-4 shadow-lg bg-white border-0">
+                    <div class="text-center mb-4">
+                        <div class="brand-icon-box bg-warning text-dark mx-auto mb-3" style="width: 60px; height: 60px; font-size: 28px; border-radius: 18px;">
+                            <i class="bi bi-person-plus-fill"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark">Create Account</h3>
+                        <p class="text-muted small">Join TripMate to book tickets & save travels</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('register') }}">
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">First Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-person text-muted"></i></span>
+                                    <input type="text"
+                                           name="first_name"
+                                           class="form-control form-control-lg bg-light border-0"
+                                           placeholder="e.g. Rahul"
+                                           required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted">Last Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-0"><i class="bi bi-person text-muted"></i></span>
+                                    <input type="text"
+                                           name="last_name"
+                                           class="form-control form-control-lg bg-light border-0"
+                                           placeholder="e.g. Sharma">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-envelope text-muted"></i></span>
+                                <input type="email"
+                                       name="email"
+                                       class="form-control form-control-lg bg-light border-0"
+                                       placeholder="name@example.com"
+                                       required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-muted">Mobile Number (Optional)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-phone text-muted"></i></span>
+                                <input type="tel"
+                                       name="phone"
+                                       class="form-control form-control-lg bg-light border-0"
+                                       placeholder="+91 98765 43210">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-bold text-muted">Create Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0"><i class="bi bi-lock text-muted"></i></span>
+                                <input type="password"
+                                       name="password"
+                                       class="form-control form-control-lg bg-light border-0"
+                                       placeholder="At least 6 characters"
+                                       minlength="4"
+                                       required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning text-dark btn-lg w-100 rounded-pill fw-bold shadow-sm py-2">
+                            <i class="bi bi-person-check-fill me-1"></i> Complete Registration
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 pt-2 border-top">
+                        <span class="text-muted small">Already registered?</span>
+                        <a href="{{ url_for('login') }}" class="fw-bold text-primary text-decoration-none ms-1">Sign In</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

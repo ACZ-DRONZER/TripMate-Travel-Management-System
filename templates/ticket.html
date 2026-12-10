@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}
+E-Ticket {{ booking.booking_ref }} — TripMate
+{% endblock %}
+
+{% block content %}
+
+<div class="ticket-view-wrapper bg-light py-5">
+    <div class="container" style="max-width: 800px;">
+
+        <!-- ACTION BAR -->
+        <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+            <a href="{{ url_for('bookings') }}" class="btn btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-arrow-left me-1"></i> Back to Bookings
+            </a>
+            <button onclick="window.print()" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                <i class="bi bi-printer-fill me-1"></i> Print / Save PDF
+            </button>
+        </div>
+
+        <!-- E-TICKET CARD -->
+        <div class="card border-0 rounded-4 shadow-lg overflow-hidden bg-white print-ticket-card">
+
+            <!-- TICKET TOP BANNER -->
+            <div class="p-4 bg-primary text-white d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="bg-white text-primary p-2 rounded-3">
+                        <i class="bi bi-compass-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0">TripMate E-Ticket</h4>
+                        <small class="text-white-50">Official Boarding Pass & Travel Document</small>
+                    </div>
+                </div>
+
+                <div class="text-end">
+                    <span class="badge {% if booking.status == 'confirmed' %}bg-success text-white{% else %}bg-danger text-white{% endif %} fs-6 px-3 py-1 rounded-pill text-capitalize">
+                        {{ booking.status }}
+                    </span>
+                    <div class="small text-white-50 mt-1">Ref: <span class="fw-bold text-white font-monospace">{{ booking.booking_ref }}</span></div>
+                </div>
+            </div>
+
+            <!-- TICKET BODY -->
+            <div class="card-body p-4 p-md-5">
+
+                <!-- ROUTE HIGHLIGHT -->
+                <div class="bg-light p-4 rounded-4 mb-4 border">
+                    <div class="row align-items-center text-center">
+                        <div class="col-5 text-start">
+                            <span class="badge bg-secondary-subtle text-secondary text-uppercase mb-1">Departure</span>
+                            <h2 class="fw-bold text-dark mb-0">{{ booking.origin }}</h2>
+                            <div class="fs-5 text-primary fw-bold">{{ booking.departure_time }}</div>
+                            <div class="small text-muted"><i class="bi bi-calendar3 me-1"></i>{{ booking.travel_date }}</div>
+                        </div>
+
+                        <div class="col-2 px-0">
+                            <span class="fs-4">
+                                {% if booking.vehicle_type == 'flight' %}✈️
+                                {% elif booking.vehicle_type == 'train' %}🚆
+                                {% else %}🚌{% endif %}
+                            </span>
+                            <div class="small text-muted fw-semibold mt-1">{{ booking.duration }}</div>
+                            <div class="small text-success fw-bold">Non-Stop</div>
+                        </div>
+
+                        <div class="col-5 text-end">
+                            <span class="badge bg-secondary-subtle text-secondary text-uppercase mb-1">Arrival</span>
+                            <h2 class="fw-bold text-dark mb-0">{{ booking.destination }}</h2>
+                            <div class="fs-5 text-primary fw-bold">{{ booking.arrival_time }}</div>
+                            <div class="small text-muted"><i class="bi bi-calendar3 me-1"></i>{{ booking.travel_date }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CARRIER & PASSENGER GRID -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-uppercase text-muted small">Transport & Carrier Details</h6>
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Operator:</span>
+                                <span class="fw-bold text-dark">{{ booking.carrier }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Vehicle / Service:</span>
+                                <span class="fw-semibold text-dark">{{ booking.vehicle_name }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Service No:</span>
+                                <span class="badge bg-dark font-monospace">{{ booking.vehicle_number }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-uppercase text-muted small">Passenger Details</h6>
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Primary Contact:</span>
+                                <span class="fw-bold text-dark">{{ booking.user_name }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Passenger Names:</span>
+                                <span class="fw-semibold text-dark">{{ booking.passenger_names }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Total Travelers:</span>
+                                <span class="badge bg-primary rounded-pill">{{ booking.passengers_count }} Pax</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ISSUED PASSENGER TICKETS LIST -->
+                {% if tickets %}
+                <div class="mb-4">
+                    <h6 class="fw-bold text-uppercase text-muted small mb-2">
+                        <i class="bi bi-person-badge-fill text-primary me-1"></i> Issued Boarding Tickets ({{ tickets|length }})
+                    </h6>
+                    <div class="table-responsive rounded-3 border bg-light">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small text-uppercase">
+                                <tr>
+                                    <th>Ticket #</th>
+                                    <th>Passenger Name</th>
+                                    <th>Age / Gender</th>
+                                    <th>Seat</th>
+                                    <th>QR Pass</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in tickets %}
+                                <tr>
+                                    <td><span class="badge bg-dark font-monospace">{{ t.ticket_number }}</span></td>
+                                    <td class="fw-bold text-dark">{{ t.full_name }}</td>
+                                    <td>{{ t.age }} yrs • {{ t.gender }}</td>
+                                    <td><span class="badge bg-primary fs-6 px-3">{{ t.seat_number }}</span></td>
+                                    <td>
+                                        {% if t.qr_code %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle font-monospace small">
+                                            <i class="bi bi-qr-code me-1"></i>{{ t.qr_code }}
+                                        </span>
+                                        {% else %}
+                                        <span class="text-muted small">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- PAYMENT & FARE SUMMARY -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-uppercase text-muted small">Payment Confirmation</h6>
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Payment Method:</span>
+                                <span class="fw-semibold text-dark">{{ booking.payment_method }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Transaction ID:</span>
+                                <span class="font-monospace text-secondary small">{{ booking.transaction_id or 'TXN8291830219' }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Payment Status:</span>
+                                <span class="badge {% if booking.payment_status == 'completed' %}bg-success-subtle text-success{% else %}bg-warning-subtle text-warning{% endif %} text-capitalize">
+                                    {{ booking.payment_status or 'Completed' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-uppercase text-muted small">Fare Breakdown</h6>
+                        <div class="p-3 bg-light rounded-3 border">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Base Fare ({{ booking.passengers_count }} x ₹{{ "%.0f"|format(booking.unit_price) }}):</span>
+                                <span>₹{{ "%.0f"|format(booking.total_price) }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted">Taxes & Surcharges:</span>
+                                <span class="text-success fw-semibold">₹0 (Included)</span>
+                            </div>
+                            <hr class="my-2">
+                            <div class="d-flex justify-content-between fs-5 fw-bold text-dark">
+                                <span>Total Amount Paid:</span>
+                                <span class="text-success">₹{{ "%.0f"|format(booking.total_price) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BOARDING INSTRUCTIONS & BARCODE -->
+                <div class="p-3 bg-light rounded-3 border text-center">
+                    <div class="row align-items-center">
+                        <div class="col-md-8 text-md-start small text-muted">
+                            <div class="fw-bold text-dark mb-1"><i class="bi bi-info-circle text-primary me-1"></i> Important Instructions</div>
+                            Please arrive at the boarding point at least 30 minutes before scheduled departure. A valid Government-issued Photo ID is mandatory for all passengers.
+                        </div>
+                        <div class="col-md-4 text-center mt-3 mt-md-0 border-start-md">
+                            <div class="font-monospace text-muted small">BOARDING PASS BARCODE</div>
+                            <div class="bg-white p-2 rounded border d-inline-block mt-1">
+                                <span class="font-monospace fs-4 letter-spacing-wide">||| | |||| | || |||</span>
+                            </div>
+                            <div class="small font-monospace text-muted mt-1">{{ booking.booking_ref }}</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TICKET FOOTER -->
+            <div class="card-footer bg-light text-center py-3 text-muted small border-0">
+                Issued by TripMate Travel Management System • 24/7 Helpline: support@tripmate.com
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

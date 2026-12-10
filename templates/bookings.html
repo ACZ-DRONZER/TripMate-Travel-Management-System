@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}
+My Bookings — TripMate
+{% endblock %}
+
+{% block content %}
+
+<div class="bookings-page bg-light py-5">
+    <div class="container">
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1 text-dark">
+                    <i class="bi bi-ticket-perforated-fill text-primary me-2"></i>My Travel Bookings
+                </h2>
+                <p class="text-muted mb-0">View, print, and manage all your confirmed and past tickets.</p>
+            </div>
+            <a href="{{ url_for('search') }}" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold shadow-sm mt-3 mt-md-0">
+                <i class="bi bi-plus-lg me-1"></i> Book New Journey
+            </a>
+        </div>
+
+        {% if bookings %}
+        <div class="row g-4">
+            {% for b in bookings %}
+            <div class="col-lg-6">
+                <div class="card ticket-card border-0 rounded-4 shadow-sm bg-white overflow-hidden h-100 position-relative">
+                    
+                    <!-- TOP TICKET HEADER -->
+                    <div class="ticket-header p-3 px-4 d-flex justify-content-between align-items-center
+                        {% if b.status == 'confirmed' %}bg-primary text-white{% else %}bg-secondary text-white{% endif %}">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fs-5">
+                                {% if b.vehicle_type == 'flight' %}✈️
+                                {% elif b.vehicle_type == 'train' %}🚆
+                                {% else %}🚌{% endif %}
+                            </span>
+                            <div>
+                                <span class="fw-bold">{{ b.carrier }}</span>
+                                <span class="badge bg-white-subtle text-white border border-white-subtle ms-1 small">{{ b.vehicle_number }}</span>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge {% if b.status == 'confirmed' %}bg-success text-white{% else %}bg-danger text-white{% endif %} rounded-pill px-3 py-1 text-capitalize fw-bold">
+                                {{ b.status }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- TICKET BODY -->
+                    <div class="card-body p-4">
+                        <!-- REFERENCE & DATE -->
+                        <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
+                            <div>
+                                <small class="text-muted d-block">Booking Reference</small>
+                                <span class="fs-5 fw-bold text-primary font-monospace">{{ b.booking_ref }}</span>
+                            </div>
+                            <div class="text-end">
+                                <small class="text-muted d-block">Travel Date</small>
+                                <span class="fw-bold text-dark"><i class="bi bi-calendar3 me-1"></i>{{ b.travel_date }}</span>
+                            </div>
+                        </div>
+
+                        <!-- ROUTE & TIMING -->
+                        <div class="row align-items-center text-center my-3">
+                            <div class="col-5 text-start">
+                                <h4 class="fw-bold mb-0 text-dark">{{ b.origin }}</h4>
+                                <div class="text-primary fw-semibold">{{ b.departure_time }}</div>
+                            </div>
+                            <div class="col-2 px-0">
+                                <div class="small text-muted">{{ b.duration }}</div>
+                                <div class="route-arrow-icon text-muted">➔</div>
+                            </div>
+                            <div class="col-5 text-end">
+                                <h4 class="fw-bold mb-0 text-dark">{{ b.destination }}</h4>
+                                <div class="text-primary fw-semibold">{{ b.arrival_time }}</div>
+                            </div>
+                        </div>
+
+                        <!-- PASSENGER & FARE DETAILS -->
+                        <div class="bg-light p-3 rounded-3 my-3">
+                            <div class="row g-2 small">
+                                <div class="col-6">
+                                    <span class="text-muted">Passenger(s):</span>
+                                    <div class="fw-bold text-dark text-truncate" title="{{ b.passenger_names }}">
+                                        {{ b.passenger_names }} ({{ b.passengers_count }})
+                                    </div>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <span class="text-muted">Total Paid:</span>
+                                    <div class="fw-bold text-success fs-6">
+                                        ₹{{ "%.0f"|format(b.total_price) }}
+                                    </div>
+                                </div>
+                                <div class="col-12 text-muted pt-1 border-top border-secondary-subtle">
+                                    <i class="bi bi-credit-card me-1"></i> {{ b.payment_method }} 
+                                    {% if b.transaction_id %}<span class="font-monospace small">({{ b.transaction_id }})</span>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ACTIONS -->
+                        <div class="d-flex justify-content-between align-items-center pt-2">
+                            <a href="{{ url_for('view_ticket', booking_ref=b.booking_ref) }}" class="btn btn-outline-primary rounded-pill px-3 fw-semibold btn-sm">
+                                <i class="bi bi-printer me-1"></i> View / Print Ticket
+                            </a>
+
+                            {% if b.status == 'confirmed' %}
+                            <button type="button"
+                                    class="btn btn-outline-danger rounded-pill px-3 fw-semibold btn-sm"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#cancelModal{{ b.id }}">
+                                <i class="bi bi-x-circle me-1"></i> Cancel
+                            </button>
+                            {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary small">Refund Processed</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- CANCELLATION MODAL -->
+            {% if b.status == 'confirmed' %}
+            <div class="modal fade" id="cancelModal{{ b.id }}" tabindex="-1" aria-labelledby="cancelModalLabel{{ b.id }}" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content rounded-4 border-0 shadow">
+                        <div class="modal-header bg-danger text-white rounded-top-4">
+                            <h5 class="modal-title fw-bold" id="cancelModalLabel{{ b.id }}">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>Cancel Booking?
+                            </h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4 text-center">
+                            <i class="bi bi-ticket-detailed text-danger display-4 mb-3 d-block"></i>
+                            <h5 class="fw-bold text-dark">Are you sure you want to cancel this booking?</h5>
+                            <p class="text-muted mb-3">
+                                Booking Ref: <strong>{{ b.booking_ref }}</strong><br>
+                                Route: <strong>{{ b.origin }} ➔ {{ b.destination }}</strong> on <strong>{{ b.travel_date }}</strong>
+                            </p>
+                            <div class="alert alert-warning small text-start">
+                                <i class="bi bi-info-circle-fill me-1"></i> A 100% refund of <strong>₹{{ "%.0f"|format(b.total_price) }}</strong> will be credited to your original payment method within 2-3 business days.
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 p-3 bg-light rounded-bottom-4">
+                            <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Keep Booking</button>
+                            <form method="POST" action="{{ url_for('cancel_booking', booking_id=b.id) }}">
+                                <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">
+                                    Yes, Cancel & Refund
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- EMPTY BOOKINGS STATE -->
+        <div class="card border-0 rounded-4 shadow-sm p-5 text-center bg-white my-4">
+            <div class="empty-icon-box bg-light text-muted mx-auto mb-3">
+                <i class="bi bi-ticket-perforated display-3 text-primary"></i>
+            </div>
+            <h3 class="fw-bold text-dark">No Bookings Yet</h3>
+            <p class="text-muted mx-auto" style="max-width: 450px;">
+                You haven't made any travel reservations yet. Discover buses, trains, and flights across all major routes.
+            </p>
+            <div class="mt-3">
+                <a href="{{ url_for('search') }}" class="btn btn-primary rounded-pill px-4 py-2 fw-bold shadow-sm">
+                    <i class="bi bi-search me-1"></i> Search & Book Travel
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}
